@@ -13,6 +13,6 @@ router.get("/business/queue", getBusinessQueue);
 router.patch("/business/queue/call-next", callNextCustomer);
 router.patch("/business/queue/:id/status", updateQueueStatus);
 router.get("/business/queue/active", getActiveCustomer);
-router.patch("business/queue/:id/cancel", cancelActiveCustomer);
+router.patch("/business/queue/:id/cancel", cancelActiveCustomer);
 
 export default router;

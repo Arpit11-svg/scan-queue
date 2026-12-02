@@ -54,7 +54,7 @@ class BusinessService {
 
     async cancelActiveCustomer(customerId){
         try {
-            const response = await apiRequest(`/queue/business/queue:${customerId}/cancel`, {
+            const response = await apiRequest(`/queue/business/queue/${customerId}/cancel`, {
                 method: "PATCH"
             });
             return response;

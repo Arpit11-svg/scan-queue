@@ -61,8 +61,10 @@ function QueueStatus() {
 
     socket.on("customerCalled", (data) => {
       console.log(data.message);
-
       // Fetch the latest customer status from PostgreSQL
+      fetchQueueStatus();
+    });
+    socket.on("customerCancelled", (data) => {
       fetchQueueStatus();
     });
 

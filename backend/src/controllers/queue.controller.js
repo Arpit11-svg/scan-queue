@@ -224,7 +224,7 @@ const cancelActiveCustomer = asyncHandler(async (req, res) => {
            AND business_id = $2
            AND status IN ('ON_THE_WAY', 'CALLED')
            AND queue_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::DATE
-         RETURNING id, business_id, name, mobile, status
+         RETURNING id, business_id, name, mobile, status, public_token, token_number
         `,
         [customerId, businessId]
     );
@@ -234,6 +234,13 @@ const cancelActiveCustomer = asyncHandler(async (req, res) => {
             message: "No active customer found."
         });
     }
+    // Notify the specific customer
+    getIO()
+        .to(`customer_${result.rows[0].public_token}`)
+        .emit("customerCancelled", {
+            tokenNumber: result.rows[0].token_number,
+            message: "Your turn has been cancelled by the Staff. Please contact the business for more information."
+        });
 
     res.status(200).json({
         success: true,

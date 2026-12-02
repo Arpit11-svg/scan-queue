@@ -47,7 +47,6 @@ function Dashboard() {
   const fetchActiveCustomer = useCallback(async () => {
     try {
       const customer = await businessService.getActiveCustomer();
-      console.log("Active customer from DASHBOARD>JSX: ", customer);
       setActiveCustomer(customer.data);
     } catch (error) {
       console.error("Error fetching queue entries:", error);
@@ -57,17 +56,17 @@ function Dashboard() {
   const cancelActiveCustomer = useCallback(async () => {
     setLeaving(true);
     try {
+      console.log("FROM cancelActiveCustomer: Attempting to cancel customer with ID:", activeCustomer.id);
       await businessService.cancelActiveCustomer(activeCustomer.id);
       setActiveCustomer(null);
 
       alert("Customer cancelled successfully.");
     } catch (error) {
-      alert(error.response?.data?.message || "Unable to cancel customer.");
-    }
-    finally{
+      alert(error.message || "Unable to cancel customer.");
+    } finally {
       setLeaving(false);
     }
-  }, []);
+  }, [activeCustomer]);
 
   useEffect(() => {
     const fetchBusinessProfile = async () => {
@@ -86,6 +85,7 @@ function Dashboard() {
 
   useEffect(() => {
     fetchQueueEntries();
+    fetchActiveCustomer()
 
     //we are connecting backend server, not to any endpoint(remove endpoint). so that we can listen to all events from backend server.
     const socket = io(
@@ -349,7 +349,9 @@ function Dashboard() {
           {/* Call Next Button */}
           <button
             onClick={handleCallNext}
-            disabled={callingNext || !!activeCustomer}
+            disabled={
+              callingNext || !!activeCustomer || queueEntries.length === 0
+            }
             className="w-full flex items-center justify-center gap-3
             bg-blue-600 hover:bg-blue-700 text-white
             py-4 px-5 rounded-xl font-semibold
@@ -360,9 +362,11 @@ function Dashboard() {
 
             {callingNext
               ? "Calling Customer..."
-              : activeCustomer
-                ? "Customer Already Active"
-                : "Call Next Customer"}
+              : queueEntries.length === 0
+                ? "No Customers in Queue"
+                : activeCustomer
+                  ? "Customer Already Active"
+                  : "Call Next Customer"}
           </button>
 
           {/* Active Customer */}
