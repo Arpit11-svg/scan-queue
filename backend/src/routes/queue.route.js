@@ -14,5 +14,6 @@ router.patch("/business/queue/call-next", callNextCustomer);
 router.patch("/business/queue/:id/status", updateQueueStatus);
 router.get("/business/queue/active", getActiveCustomer);
 router.patch("/business/queue/:id/cancel", cancelActiveCustomer);
+router.get("/business/queue/on-the-way", getOnTheWayCustomer);
 
 export default router;

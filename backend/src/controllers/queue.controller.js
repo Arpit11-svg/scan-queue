@@ -249,4 +249,22 @@ const cancelActiveCustomer = asyncHandler(async (req, res) => {
     });
 });
 
-export { getBusinessQueue, callNextCustomer, updateQueueStatus, getActiveCustomer, cancelActiveCustomer };
+const getOnTheWayCustomer = asyncHandler(async (req, res) => {
+    const result = await pool.query(
+        `SELECT id, name, mobile, description, status,
+            joined_at, token_number, party_size, queue_date
+         FROM queue_entries
+         WHERE business_id = $1
+           AND status = 'ON_THE_WAY'
+           AND queue_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::DATE`,
+        [req.business.id]
+    );
+
+
+    res.status(200).json({
+        success: true,
+        data: result.rows[0] || null
+    });
+});
+
+export { getBusinessQueue, callNextCustomer, updateQueueStatus, getActiveCustomer, cancelActiveCustomer, getOnTheWayCustomer };
