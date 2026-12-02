@@ -230,4 +230,38 @@ const leaveQueue = asyncHandler(async (req, res) => {
     });
 });
 
-export { joinQueue, getQueuePosition, leaveQueue };
+const markOnTheWay = asyncHandler(async (req, res) => {
+    const { publicToken } = req.params;
+
+    const result = await pool.query(
+        `UPDATE queue_entries
+         SET status = 'ON_THE_WAY'
+         WHERE public_token = $1 
+          AND status = 'CALLED'
+         RETURNING id, business_id, name, mobile, status`,
+        [publicToken]
+    );
+
+    if (result.rows.length === 0) {
+        return res.status(404).json({
+            success: false,
+            message: "Queue entry not found or already updated."
+        });
+    }
+
+    const businessId = result.rows[0].business_id;
+
+    // Notify the respective business dashboard
+    getIO()
+        .to(`business_${businessId}`)
+        .emit("activeCustomerResponded");
+
+
+    return res.status(200).json({
+        success: true,
+        message: "You are on your way!",
+        data: result.rows[0]
+    });
+});
+
+export { joinQueue, getQueuePosition, leaveQueue, markOnTheWay };
