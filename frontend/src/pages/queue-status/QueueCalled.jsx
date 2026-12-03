@@ -1,6 +1,29 @@
+import { useState } from "react";
 import { Ticket, BellRing, Footprints, LogOut } from "lucide-react";
+import QueueService from "../../services/queue.service.js";
 
 function QueueCalled({ customer, setShowLeaveModal }) {
+  const [markingOnTheWay, setMarkingOnTheWay] = useState(false);
+
+  const handleMarkOnTheWay = async () => {
+    if (markingOnTheWay) return;
+
+    try {
+      setMarkingOnTheWay(true);
+      await QueueService.markOnTheWay(customer.public_token);
+      // Update customer UI
+      setActiveCustomer((prev) => ({
+        ...prev,
+        status: "ON_THE_WAY",
+      }));
+      alert("Thank you for confirming! Please proceed to the counter.");
+    } catch (error) {
+      console.error("Error marking on the way:", error);
+    } finally {
+      setMarkingOnTheWay(false);
+    }
+  };
+
   return (
     <div className="min-h-[100dvh] w-full bg-slate-50 flex flex-col">
       {/* Header */}
@@ -67,11 +90,16 @@ function QueueCalled({ customer, setShowLeaveModal }) {
           {/* Actions */}
           <div className="mt-5 space-y-3">
             <button
-              onClick={() => alert("TODO: Will be Implement")}
+              onClick={handleMarkOnTheWay}
+              disabled={markingOnTheWay || customer?.status === "ON_THE_WAY"}
               className="w-full h-12 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition"
             >
               <Footprints size={18} />
-              I'm on my way
+              {markingOnTheWay
+                ? "Confirming..."
+                : customer?.status === "ON_THE_WAY"
+                  ? "Confirmed! You are On The Way"
+                  : "I'm On The Way"}
             </button>
 
             <button

@@ -243,9 +243,9 @@ const markOnTheWay = asyncHandler(async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-        return res.status(404).json({
+        return res.status(409).json({
             success: false,
-            message: "Queue entry not found or already updated."
+            message: "You have already responded or this call is no longer active."
         });
     }
 
@@ -254,7 +254,10 @@ const markOnTheWay = asyncHandler(async (req, res) => {
     // Notify the respective business dashboard
     getIO()
         .to(`business_${businessId}`)
-        .emit("activeCustomerResponded");
+        .emit("customerOnTheWay", {
+            customerId: result.rows[0].id,
+            status: result.rows[0].status
+        });
 
 
     return res.status(200).json({

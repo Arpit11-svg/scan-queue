@@ -37,6 +37,18 @@ class QueueService {
             throw error;
         }
     }
+
+    async markOnTheWay(publicToken) {
+        try {
+            const response = await apiRequest(`/customer-queue/${publicToken}/on-the-way`, {
+                method: "PATCH"
+            });
+            return response;
+        } catch (error) {
+            console.error("Error marking on the way:", error);
+            throw error;
+        }
+    }
 }
 
 const queueService = new QueueService();

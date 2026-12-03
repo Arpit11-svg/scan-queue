@@ -9,6 +9,8 @@ import {
   PhoneCall,
   Hash,
   UserCheck,
+  CheckCircle2,
+  Clock,
 } from "lucide-react";
 import businessService from "../services/business.service.js";
 import authService from "../services/auth.service.js";
@@ -49,16 +51,14 @@ function Dashboard() {
       const customer = await businessService.getActiveCustomer();
       setActiveCustomer(customer.data);
     } catch (error) {
-      console.error("Error fetching queue entries:", error);
+      console.error("Error fetching active customer:", error);
     }
   }, []);
 
   const cancelActiveCustomer = useCallback(async () => {
     setLeaving(true);
     try {
-      console.log("FROM cancelActiveCustomer: Attempting to cancel customer with ID:", activeCustomer.id);
       await businessService.cancelActiveCustomer(activeCustomer.id);
-      setActiveCustomer(null);
 
       alert("Customer cancelled successfully.");
     } catch (error) {
@@ -85,7 +85,7 @@ function Dashboard() {
 
   useEffect(() => {
     fetchQueueEntries();
-    fetchActiveCustomer()
+    fetchActiveCustomer();
 
     //we are connecting backend server, not to any endpoint(remove endpoint). so that we can listen to all events from backend server.
     const socket = io(
@@ -98,9 +98,12 @@ function Dashboard() {
     // any time the queue is updated, we will fetch the latest queue entries
     socket.on("queueUpdated", fetchQueueEntries);
 
+    socket.on("customerOnTheWay", fetchActiveCustomer);
+
     // Cleanup
     return () => {
       socket.off("queueUpdated", fetchQueueEntries);
+      socket.off("customerOnTheWay", fetchActiveCustomer);
       socket.disconnect();
     };
   }, []);
@@ -111,7 +114,7 @@ function Dashboard() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [fetchQueueEntries, fetchActiveCustomer]);
 
   const logout = async () => {
     try {
@@ -382,13 +385,68 @@ function Dashboard() {
                     </h3>
                   </div>
 
-                  <span className="text-xs font-semibold bg-green-100 text-green-700 px-3 py-1 rounded-full">
-                    {activeCustomer.status}
+                  <span
+                    className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                      activeCustomer.status === "ON_THE_WAY"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-blue-100 text-blue-700"
+                    }`}
+                  >
+                    {activeCustomer.status === "ON_THE_WAY"
+                      ? "On the Way"
+                      : "Called"}
                   </span>
                 </div>
 
                 {/* Customer Details */}
                 <div className="p-5">
+                  {/* Customer Response */}
+                  {activeCustomer.status === "ON_THE_WAY" ? (
+                    <div
+                      className="mb-5 flex items-center gap-3 p-4
+                    bg-green-50 border border-green-200 rounded-xl"
+                    >
+                      <div
+                        className="w-10 h-10 rounded-full bg-green-100
+                        flex items-center justify-center shrink-0"
+                      >
+                        <CheckCircle2 size={21} className="text-green-600" />
+                      </div>
+
+                      <div>
+                        <p className="font-semibold text-green-800 text-sm">
+                          Customer is on the way!
+                        </p>
+
+                        <p className="text-xs text-green-700 mt-1">
+                          The customer has confirmed that they are heading
+                          towards your Counter.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      className="mb-5 flex items-center gap-3 p-4
+                    bg-blue-50 border border-blue-200 rounded-xl"
+                    >
+                      <div
+                        className="w-10 h-10 rounded-full bg-blue-100
+                        flex items-center justify-center shrink-0"
+                      >
+                        <Clock size={21} className="text-blue-600" />
+                      </div>
+
+                      <div>
+                        <p className="font-semibold text-blue-800 text-sm">
+                          Waiting for customer response
+                        </p>
+
+                        <p className="text-xs text-blue-700 mt-1">
+                          The customer has been called and hasn't confirmed yet.
+                        </p>
+                      </div>
+                    </div>
+                  )}
                   {/* Name and Token */}
                   <div className="flex items-center justify-between gap-4 mb-6">
                     <div className="flex items-center gap-3">

@@ -155,6 +155,7 @@ function QueueStatus() {
           <p className="text-sm text-slate-500 mt-2">
             Your queue entry has been cancelled successfully. Thank you for
             using ScanQ.
+            For any further assistance, please contact the administrator directly at counter.
           </p>
 
           <p className="text-xs text-slate-400 mt-8">

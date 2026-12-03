@@ -13,7 +13,7 @@ class BusinessService {
             throw error;
         }
     };
-    
+
     async getQueueEntries() {
         try {
             const response = await apiRequest("/queue/business/queue", {
@@ -26,20 +26,20 @@ class BusinessService {
         }
     };
 
-    async callNextCustomer(){
+    async callNextCustomer() {
         try {
-            const response = await apiRequest("/queue/business/queue/call-next",{
+            const response = await apiRequest("/queue/business/queue/call-next", {
                 method: "PATCH"
             });
             return response;
-            
+
         } catch (error) {
-            console.error("Error calling next customer: ",error);
+            console.error("Error calling next customer: ", error);
             throw error;
         }
     }
 
-    async getActiveCustomer(){
+    async getActiveCustomer() {
         try {
             const response = await apiRequest("/queue/business/queue/active", {
                 method: "GET"
@@ -47,19 +47,19 @@ class BusinessService {
             return response;
 
         } catch (error) {
-            console.error("Error getting active customer: ",error);
+            console.error("Error getting active customer: ", error);
             throw error;
         }
     }
 
-    async cancelActiveCustomer(customerId){
+    async cancelActiveCustomer(customerId) {
         try {
             const response = await apiRequest(`/queue/business/queue/${customerId}/cancel`, {
                 method: "PATCH"
             });
             return response;
         } catch (error) {
-            console.error("Error canceling active customer: ",error);
+            console.error("Error canceling active customer: ", error);
             throw error;
         }
     }
