@@ -3,17 +3,30 @@ import { User, Users } from "lucide-react";
 function QueueEntries({ queueEntries }) {
   return (
     <section
-      className="max-w-7xl mx-auto bg-white/90 backdrop-blur-xl
-        border border-white/80 shadow-sm rounded-2xl
-        px-4 sm:px-6 py-4 mt-6"
+      className="max-w-7xl mx-4 sm:mx-8 lg:mx-auto mt-6 rounded-3xl
+        border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6"
     >
-      <h2 className="text-lg font-bold text-slate-800 mb-4">Queue Entries</h2>
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            Queue entries
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Customers currently waiting for service
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+          {queueEntries.length}
+        </span>
+      </div>
 
       {queueEntries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-10 text-center">
-          <Users className="w-10 h-10 text-slate-300 mb-3" />
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 py-10 text-center">
+          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">
+            <Users className="h-6 w-6" />
+          </span>
 
-          <p className="font-semibold text-slate-700">
+          <p className="font-semibold text-slate-800">
             No customers in the queue
           </p>
 
@@ -26,22 +39,24 @@ function QueueEntries({ queueEntries }) {
           {queueEntries.map((entry) => (
             <div
               key={entry.id}
-              className="flex items-center justify-between p-3 bg-slate-50 rounded-xl"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-white p-3.5 transition hover:border-blue-200 hover:bg-blue-50/30 sm:p-4"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
-                  <User className="w-5 h-5 text-white" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-100">
+                  <User className="h-5 w-5" />
                 </div>
 
-                <div>
-                  <p className="font-medium text-slate-800">{entry.name}</p>
-                  <p className="text-sm text-slate-500">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-800">
+                    {entry.name}
+                  </p>
+                  <p className="mt-0.5 text-sm text-slate-500">
                     Token: #{entry.token_number}
                   </p>
                 </div>
               </div>
 
-              <span className="text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-600">
+              <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
                 {entry.status}
               </span>
             </div>

@@ -134,10 +134,13 @@ function Dashboard() {
 
     socket.on("customerOnTheWay", fetchActiveCustomer);
 
+    socket.on("customerServed", fetchQueueEntries);
+
     // Cleanup
     return () => {
       socket.off("queueUpdated", fetchQueueEntries);
       socket.off("customerOnTheWay", fetchActiveCustomer);
+      socket.off("customerServed", fetchQueueEntries);
       socket.disconnect();
     };
   }, []);
@@ -152,14 +155,14 @@ function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        Loading...
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm font-medium text-slate-500">
+        Loading dashboard...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-slate-50 pb-10">
       <DashboardHeader
         business={business}
         logout={logout}

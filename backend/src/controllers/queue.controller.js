@@ -274,6 +274,11 @@ const markCustomerServed = asyncHandler(async (req, res) => {
 
     // Notify business dashboard
     getIO()
+        .to(`business_${req.business.id}`)
+        .emit("customerServed");
+
+    // Notify the specific customer
+    getIO()
         .to(`customer_${customer.public_token}`)
         .emit("customerServed", {
             customerId: customer.id,
