@@ -33,6 +33,7 @@ function Dashboard() {
   const [activeCustomer, setActiveCustomer] = useState(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [leaving, setLeaving] = useState(false);
+  const [serving, setServing] = useState(false);
 
   const navigate = useNavigate();
 
@@ -67,6 +68,51 @@ function Dashboard() {
       setLeaving(false);
     }
   }, [activeCustomer]);
+
+  const logout = async () => {
+    try {
+      await authService.logout();
+      setBusiness(null);
+      navigate("/login");
+    } catch (error) {
+      console.error("Error logging out:", error);
+    }
+  };
+
+  const handleCallNext = async () => {
+    try {
+      setCallingNext(true);
+
+      const response = await businessService.callNextCustomer();
+      await fetchActiveCustomer();
+      alert(`Customer called: ${response.data.name}`);
+    } catch (error) {
+      alert(
+        error.response?.data?.message || "Unable to call the next customer.",
+      );
+    } finally {
+      setCallingNext(false);
+    }
+  };
+
+  const handleMarkServed = async () => {
+    if (!activeCustomer || serving) return;
+
+    try {
+      setServing(true);
+
+      await businessService.markCustomerServed(activeCustomer.id);
+
+      setActiveCustomer(null);
+    } catch (error) {
+      console.error(
+        "Error marking customer as served:",
+        error.response?.data?.message || error.message,
+      );
+    } finally {
+      setServing(false);
+    }
+  };
 
   useEffect(() => {
     const fetchBusinessProfile = async () => {
@@ -115,32 +161,6 @@ function Dashboard() {
 
     return () => clearInterval(timer);
   }, [fetchQueueEntries, fetchActiveCustomer]);
-
-  const logout = async () => {
-    try {
-      await authService.logout();
-      setBusiness(null);
-      navigate("/login");
-    } catch (error) {
-      console.error("Error logging out:", error);
-    }
-  };
-
-  const handleCallNext = async () => {
-    try {
-      setCallingNext(true);
-
-      const response = await businessService.callNextCustomer();
-      await fetchActiveCustomer();
-      alert(`Customer called: ${response.data.name}`);
-    } catch (error) {
-      alert(
-        error.response?.data?.message || "Unable to call the next customer.",
-      );
-    } finally {
-      setCallingNext(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -493,19 +513,38 @@ function Dashboard() {
                     </div>
                   </div>
 
-                  {/* Cancel Customer */}
-                  <button
-                    onClick={cancelActiveCustomer}
-                    disabled={leaving}
-                    className="mt-5 w-full h-11 flex items-center justify-center gap-2
-                    border border-red-200 text-red-600
-                    hover:bg-red-50 rounded-lg font-semibold text-sm
-                    transition-colors
-                    disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <LogOut size={17} />
-                    {leaving ? "Cancelling..." : "Cancel Customer"}
-                  </button>
+                  {/* Customer Actions */}
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    {/* Mark as Served */}
+                    <button
+                      onClick={handleMarkServed}
+                      disabled={serving || leaving}
+                      className="h-11 flex items-center justify-center gap-2
+                      bg-green-600 text-white
+                      hover:bg-green-700 rounded-lg font-semibold text-sm
+                      transition-colors
+                      disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <CheckCircle2 size={17} />
+
+                      {serving ? "Serving..." : "Mark as Served"}
+                    </button>
+
+                    {/* Cancel Customer */}
+                    <button
+                      onClick={cancelActiveCustomer}
+                      disabled={leaving || serving}
+                      className="h-11 flex items-center justify-center gap-2
+                        border border-red-200 text-red-600
+                        hover:bg-red-50 rounded-lg font-semibold text-sm
+                        transition-colors
+                        disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <LogOut size={17} />
+
+                      {leaving ? "Cancelling..." : "Cancel Customer"}
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (

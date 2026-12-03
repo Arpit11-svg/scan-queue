@@ -249,5 +249,43 @@ const cancelActiveCustomer = asyncHandler(async (req, res) => {
     });
 });
 
+const markCustomerServed = asyncHandler(async (req, res) => {
+    const { customerId } = req.params;
 
-export { getBusinessQueue, callNextCustomer, updateQueueStatus, getActiveCustomer, cancelActiveCustomer };
+    const result = await pool.query(
+        `UPDATE queue_entries
+         SET status = 'SERVED',
+             served_at = NOW()
+         WHERE id = $1
+           AND business_id = $2
+           AND status IN ('CALLED', 'ON_THE_WAY')
+         RETURNING id, business_id, name, status, served_at, public_token, token_number`,
+        [customerId, req.business.id]
+    );
+
+    if (result.rows.length === 0) {
+        return res.status(409).json({
+            success: false,
+            message: "Customer is not active or has already been served."
+        });
+    }
+
+    const customer = result.rows[0];
+
+    // Notify business dashboard
+    getIO()
+        .to(`customer_${customer.public_token}`)
+        .emit("customerServed", {
+            customerId: customer.id,
+            status: customer.status
+        });
+
+    return res.status(200).json({
+        success: true,
+        message: "Customer marked as served successfully!",
+        data: customer
+    });
+});
+
+
+export { getBusinessQueue, callNextCustomer, updateQueueStatus, getActiveCustomer, cancelActiveCustomer, markCustomerServed };

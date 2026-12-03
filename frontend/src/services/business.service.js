@@ -63,6 +63,18 @@ class BusinessService {
             throw error;
         }
     }
+
+    async markCustomerServed(customerId) {
+        try {
+            const response = await apiRequest(`/queue/business/queue/${customerId}/served`, {
+                method: "PATCH"
+            });
+            return response;
+        } catch (error) {
+            console.error("Error marking customer as served: ", error);
+            throw error;
+        }
+    }
 }
 
 const businessService = new BusinessService();
